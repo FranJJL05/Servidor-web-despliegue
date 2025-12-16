@@ -1,0 +1,32 @@
+name: Dev Pipeline
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v2
+
+    - name: Build Docker image
+      uses: docker/build-push-action@v4
+      with:
+        context: .
+        file: ./Dockerfile
+        push: false # En esta fase de desarrollo solo construimos para verificar.
+        tags: mi-proyecto-web:latest
+        # load: true # Descomentar si quisieramos cargar la imagen en el runner para tests posteriores
+
+    - name: Verify Nginx Config (Optional)
+      # Esto simula una verificación de la configuración antes de construir/desplegar
+      run: |
+        docker run --rm -v ${{ github.workspace }}/conf/default.conf:/etc/nginx/conf.d/default.conf nginx:alpine nginx -t
